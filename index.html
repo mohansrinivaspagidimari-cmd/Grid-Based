@@ -1,0 +1,531 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A* Search Algorithm | Pathfinding Blog</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    line-height: 1.8;
+}
+
+/* Header */
+header {
+    background: linear-gradient(135deg, #020617, #1e3a8a, #0f172a);
+    padding: 65px 20px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 38px;
+    color: #ffffff;
+    line-height: 1.3;
+    max-width: 900px;
+    margin: auto;
+}
+
+header p {
+    color: #bfdbfe;
+    margin-top: 18px;
+    font-size: 17px;
+}
+
+/* Navigation */
+nav {
+    background: #020617;
+    padding: 18px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid #334155;
+}
+
+nav a {
+    color: #93c5fd;
+    text-decoration: none;
+    margin: 0 14px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #facc15;
+}
+
+/* Main content */
+.container {
+    max-width: 950px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.blog-content {
+    background: #1e293b;
+    padding: 35px;
+    border-radius: 14px;
+    border: 1px solid #334155;
+}
+
+.meta {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+h2 {
+    color: #60a5fa;
+    margin-top: 35px;
+    margin-bottom: 15px;
+    font-size: 25px;
+}
+
+h3 {
+    color: #bfdbfe;
+    margin: 22px 0 10px;
+}
+
+p {
+    margin-bottom: 16px;
+    text-align: justify;
+}
+
+ul, ol {
+    padding-left: 28px;
+    margin-bottom: 18px;
+}
+
+li {
+    margin-bottom: 8px;
+}
+
+/* Highlight */
+.highlight {
+    background: #172554;
+    border-left: 4px solid #3b82f6;
+    padding: 18px;
+    margin: 22px 0;
+    border-radius: 6px;
+}
+
+pre {
+    background: #020617;
+    color: #93c5fd;
+    padding: 20px;
+    overflow-x: auto;
+    border-radius: 8px;
+    margin: 20px 0;
+    border: 1px solid #334155;
+}
+
+/* Formula */
+.formula {
+    background: #172554;
+    color: #facc15;
+    text-align: center;
+    font-size: 22px;
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+/* Image */
+.blog-image {
+    width: 100%;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+
+/* Cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.card h3 {
+    color: #60a5fa;
+}
+
+/* Footer */
+footer {
+    background: #020617;
+    text-align: center;
+    padding: 35px 15px;
+    color: #94a3b8;
+    margin-top: 40px;
+    border-top: 2px solid #2563eb;
+}
+
+footer h3 {
+    color: #60a5fa;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 27px;
+    }
+
+    nav {
+        position: static;
+    }
+
+    nav a {
+        display: inline-block;
+        margin: 5px;
+    }
+
+    .blog-content {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Implementing A* Search on a Grid-Based Pathfinding System with Obstacle Avoidance</h1>
+
+    <p>
+        Understanding Intelligent Pathfinding Through Artificial Intelligence
+    </p>
+</header>
+
+<nav>
+    <a href="#introduction">Introduction</a>
+    <a href="#working">Working</a>
+    <a href="#algorithm">Algorithm</a>
+    <a href="#applications">Applications</a>
+    <a href="#conclusion">Conclusion</a>
+</nav>
+
+<div class="container">
+
+<article class="blog-content">
+
+<div class="meta">
+    Data Structures & Algorithms | Artificial Intelligence | Pathfinding
+</div>
+
+<h2 id="introduction">1. Introduction to A* Search Algorithm</h2>
+
+<p>
+Have you ever wondered how Google Maps finds a route to your
+destination or how characters in video games navigate around
+walls and obstacles? These systems use pathfinding techniques
+to determine suitable routes. One of the most popular
+pathfinding algorithms is A* (A-Star).
+</p>
+
+<p>
+A* Search is an intelligent search algorithm that finds the
+least-cost path between a starting point and a destination.
+It combines the actual distance travelled with an estimated
+distance to the goal, allowing it to make informed decisions
+while exploring possible routes.
+</p>
+
+<div class="highlight">
+    <strong>Key Idea:</strong> A* does not explore every possible
+    route blindly. It prioritizes the most promising paths using
+    actual cost and estimated remaining cost.
+</div>
+
+<h2 id="working">2. Understanding Grid-Based Pathfinding</h2>
+
+<p>
+A grid-based pathfinding system represents an environment as
+a collection of small square cells. Each cell represents a
+position that an object can occupy.
+</p>
+
+<p>
+The grid contains three important elements:
+</p>
+
+<ul>
+    <li><strong>Starting Point:</strong> The position from which the search begins.</li>
+    <li><strong>Destination:</strong> The target position that must be reached.</li>
+    <li><strong>Obstacles:</strong> Blocked cells that cannot be crossed.</li>
+</ul>
+
+<p>
+The algorithm examines neighboring cells and determines
+which direction provides the most promising route while
+avoiding blocked positions.
+</p>
+
+<h2>3. How Does A* Search Work?</h2>
+
+<p>
+A* uses an evaluation function to calculate the priority
+of each node. This function considers two important values:
+</p>
+
+<h3>G Cost – Actual Cost</h3>
+
+<p>
+G represents the cost of travelling from the starting point
+to the current cell.
+</p>
+
+<h3>H Cost – Heuristic Cost</h3>
+
+<p>
+H represents the estimated distance from the current cell
+to the destination.
+</p>
+
+<h3>F Cost – Total Estimated Cost</h3>
+
+<p>
+F combines the actual cost and estimated cost to determine
+which node should be explored next.
+</p>
+
+<div class="formula">
+    F(n) = G(n) + H(n)
+</div>
+
+<p>
+For a grid that allows only horizontal and vertical movement,
+the Manhattan Distance heuristic can be used.
+</p>
+
+<div class="formula">
+    H(n) = |x₁ - x₂| + |y₁ - y₂|
+</div>
+
+<h2>4. Step-by-Step Working Process</h2>
+
+<ol>
+    <li>Initialize the grid with a starting point and destination.</li>
+    <li>Identify obstacles and mark blocked cells.</li>
+    <li>Add the starting node to the Open List.</li>
+    <li>Select the node with the lowest F cost.</li>
+    <li>Examine its neighboring cells.</li>
+    <li>Ignore obstacles and already finalized nodes.</li>
+    <li>Calculate the G, H and F costs for available neighbors.</li>
+    <li>Continue searching until the destination is reached.</li>
+    <li>Reconstruct the final path using parent references.</li>
+</ol>
+
+<h2 id="algorithm">5. A* Search Algorithm Pseudocode</h2>
+
+<p>
+The following pseudocode explains the basic process of
+finding a path using A*.
+</p>
+
+<pre>
+AStar(start, goal):
+
+    OpenList = [start]
+    ClosedList = []
+
+    while OpenList is not empty:
+
+        current = node with lowest F cost
+
+        if current == goal:
+            return reconstructed path
+
+        remove current from OpenList
+        add current to ClosedList
+
+        for each neighbor of current:
+
+            if neighbor is an obstacle:
+                continue
+
+            if neighbor is in ClosedList:
+                continue
+
+            calculate new G cost
+
+            if new path is better:
+                update neighbor cost
+                update parent node
+
+                add neighbor to OpenList
+
+    return "No path found"
+</pre>
+
+<h2>6. Obstacle Avoidance in Pathfinding</h2>
+
+<p>
+Obstacle avoidance is an important feature of grid-based
+pathfinding. In real-world environments, direct routes may
+be blocked by walls, objects or other barriers.
+</p>
+
+<p>
+A* handles these situations by checking neighboring cells
+before adding them to the search process. If a cell contains
+an obstacle, the algorithm ignores it and explores alternative
+routes.
+</p>
+
+<div class="highlight">
+    <strong>Example:</strong> If a direct route from the starting
+    point to the destination is blocked, A* searches for an
+    alternative route around the obstacles.
+</div>
+
+<h2>7. Advantages of A* Search</h2>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Optimal Path</h3>
+        <p>Finds a least-cost path when the heuristic is admissible and the search is implemented correctly.</p>
+    </div>
+
+    <div class="card">
+        <h3>Obstacle Avoidance</h3>
+        <p>Identifies blocked cells and explores alternative routes.</p>
+    </div>
+
+    <div class="card">
+        <h3>Intelligent Search</h3>
+        <p>Uses heuristic information to guide the search towards the destination.</p>
+    </div>
+
+    <div class="card">
+        <h3>Visual Learning</h3>
+        <p>Can be represented visually through grids and path exploration.</p>
+    </div>
+
+</div>
+
+<h2>8. Time and Space Complexity</h2>
+
+<p>
+The performance of A* depends on the size of the search space,
+the graph structure and the heuristic function.
+</p>
+
+<ul>
+    <li><strong>Time Complexity:</strong> Can be exponential in the worst case.</li>
+    <li><strong>Space Complexity:</strong> O(V), where V is the number of nodes stored or explored.</li>
+</ul>
+
+<p>
+An effective heuristic can reduce unnecessary exploration
+and improve practical performance.
+</p>
+
+<h2 id="applications">9. Real-World Applications</h2>
+
+<p>
+A* Search is widely used in different areas of technology
+and artificial intelligence.
+</p>
+
+<ul>
+    <li><strong>Navigation Systems:</strong> Finding routes between locations.</li>
+    <li><strong>Video Games:</strong> Helping characters move around obstacles.</li>
+    <li><strong>Robotics:</strong> Planning movement through an environment.</li>
+    <li><strong>Autonomous Vehicles:</strong> Supporting route and motion planning.</li>
+    <li><strong>Warehouse Automation:</strong> Finding paths for automated robots.</li>
+    <li><strong>Artificial Intelligence:</strong> Solving search and planning problems.</li>
+</ul>
+
+<h2>10. Challenges and Limitations</h2>
+
+<p>
+Although A* is powerful, it also has certain limitations.
+Large search spaces can require significant memory because
+the algorithm stores nodes that it has explored or plans
+to explore.
+</p>
+
+<p>
+Its performance also depends on choosing an appropriate
+heuristic. An unsuitable heuristic may lead to unnecessary
+exploration or, if it overestimates the remaining cost,
+may compromise optimality.
+</p>
+
+<h2>11. Future Improvements</h2>
+
+<p>
+The basic A* algorithm can be improved for more complex
+pathfinding applications.
+</p>
+
+<ul>
+    <li>Use a priority queue to improve node selection.</li>
+    <li>Support diagonal movement with an appropriate heuristic.</li>
+    <li>Introduce weighted terrain for different movement costs.</li>
+    <li>Use dynamic obstacle updates for changing environments.</li>
+    <li>Combine A* with other navigation techniques for larger maps.</li>
+</ul>
+
+<h2 id="conclusion">12. Conclusion</h2>
+
+<p>
+A* Search is an important algorithm in computer science
+and artificial intelligence. It combines actual movement
+cost and estimated distance to find an optimal route
+through a search space.
+</p>
+
+<p>
+By implementing A* on a grid-based pathfinding system,
+we can understand how intelligent algorithms navigate
+around obstacles and identify suitable paths between
+two locations.
+</p>
+
+<p>
+This technique provides a strong foundation for understanding
+more advanced applications in robotics, gaming, navigation
+and autonomous systems.
+</p>
+
+<div class="highlight">
+    <strong>Final Thoughts:</strong> A* demonstrates how
+    intelligent search techniques can solve practical
+    navigation problems by making informed decisions
+    rather than exploring every possible route.
+</div>
+
+</article>
+</div>
+
+<footer>
+    <h3>A* Search Algorithm – Pathfinding Blog</h3>
+    <p>Exploring Artificial Intelligence and Intelligent Navigation</p>
+    <p>Created using HTML and CSS</p>
+    <p>© 2026 | Educational Blog</p>
+</footer>
+
+</body>
+</html>
